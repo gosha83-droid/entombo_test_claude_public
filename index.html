@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entombo — A Simple, Dignified Farewell</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              900: '#131F18',
+              800: '#1E3027',
+              700: '#2D5043',
+              600: '#3A6555',
+              500: '#4D8069',
+              400: '#7BA898',
+              200: '#C4DDD8',
+              100: '#E8F0EE',
+              50:  '#F2F7F6',
+            },
+            cream: {
+              DEFAULT: '#F5F2EC',
+              dark:    '#EAE6DD',
+              darker:  '#DDD8CC',
+            },
+            gold: {
+              DEFAULT: '#EFBC47',
+              light:   '#F5D07A',
+              dark:    '#C99A20',
+            },
+          },
+          fontFamily: {
+            serif: ['"Crimson Pro"', 'Georgia', 'serif'],
+            sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-color: #F5F2EC;
+      color: #131F18;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Grain overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.28;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    }
+
+    /* ── Typography ── */
+    h1, h2, h3 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: 0.08s; }
+    .reveal-d2 { transition-delay: 0.16s; }
+    .reveal-d3 { transition-delay: 0.24s; }
+    .reveal-d4 { transition-delay: 0.32s; }
+
+    /* ── Navbar ── */
+    nav {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(245, 242, 236, 0.88);
+      border-bottom: 1px solid rgba(45, 80, 67, 0.1);
+    }
+
+    /* ── Nav links ── */
+    .nav-link {
+      color: #2D5043;
+      font-size: 0.875rem;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1.5px;
+      background: #EFBC47;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover { color: #131F18; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:focus-visible { outline: 2px solid #EFBC47; outline-offset: 3px; border-radius: 2px; }
+
+    /* ── Buttons ── */
+    .btn-gold {
+      background: #EFBC47;
+      color: #131F18;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 2px 8px rgba(239,188,71,0.28), 0 1px 2px rgba(239,188,71,0.18);
+      transition: background 0.2s cubic-bezier(0.22,1,0.36,1),
+                  transform  0.2s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.2s cubic-bezier(0.22,1,0.36,1);
+    }
+    .btn-gold:hover {
+      background: #D4A32E;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(239,188,71,0.38), 0 2px 4px rgba(239,188,71,0.2);
+    }
+    .btn-gold:active { transform: translateY(0); }
+    .btn-gold:focus-visible { outline: 2px solid #EFBC47; outline-offset: 3px; }
+
+    .btn-outline {
+      border: 1.5px solid rgba(45,80,67,0.35);
+      color: #2D5043;
+      font-weight: 500;
+      transition: border-color 0.2s cubic-bezier(0.22,1,0.36,1),
+                  background  0.2s cubic-bezier(0.22,1,0.36,1),
+                  transform   0.2s cubic-bezier(0.22,1,0.36,1);
+    }
+    .btn-outline:hover { background: rgba(45,80,67,0.07); border-color: #2D5043; transform: translateY(-1px); }
+    .btn-outline:active { transform: translateY(0); }
+    .btn-outline:focus-visible { outline: 2px solid #2D5043; outline-offset: 3px; }
+
+    /* ── Shadows ── */
+    .shadow-card {
+      box-shadow:
+        0 1px 2px  rgba(19,31,24,0.04),
+        0 4px 12px rgba(19,31,24,0.07),
+        0 16px 32px rgba(19,31,24,0.07);
+    }
+    .shadow-card-sm {
+      box-shadow:
+        0 1px 2px rgba(19,31,24,0.04),
+        0 3px 8px rgba(19,31,24,0.07);
+    }
+
+    /* ── Hero ── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 55% 55% at 85% 25%, rgba(45,80,67,0.09) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 40% at 15% 75%, rgba(239,188,71,0.07) 0%, transparent 60%),
+        #F5F2EC;
+    }
+
+    /* ── Dark section ── */
+    .section-dark {
+      background: #2D5043;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 5% 55%, rgba(58,101,85,0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 60% at 95% 25%, rgba(239,188,71,0.07) 0%, transparent 65%);
+    }
+
+    /* ── Feature cards ── */
+    .feature-card { background: #fff; border: 1px solid rgba(45,80,67,0.08); }
+    .feature-card-dark { background: #2D5043; border: 1px solid rgba(45,80,67,0.08); }
+
+    /* ── Testimonial cards ── */
+    .t-card { background: #fff; border: 1px solid rgba(45,80,67,0.1); }
+
+    /* ── Pricing ── */
+    .pricing-card { background: #fff; border: 1px solid rgba(45,80,67,0.1); }
+    .addon-row { border-bottom: 1px solid rgba(45,80,67,0.07); }
+    .addon-row:last-child { border-bottom: none; }
+
+    /* ── FAQ accordion ── */
+    .faq details summary { list-style: none; cursor: pointer; user-select: none; }
+    .faq details summary::-webkit-details-marker { display: none; }
+    .faq-icon { transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+    .faq details[open] .faq-icon { transform: rotate(45deg); }
+    .faq-body {
+      overflow: hidden;
+      animation: faqDown 0.35s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    @keyframes faqDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Stars ── */
+    .star { color: #EFBC47; }
+
+    /* ── Mobile menu ── */
+    #mob-menu { display: none; }
+    #mob-menu.open { display: block; }
+
+    /* ── Footer links ── */
+    .footer-link {
+      color: rgba(245,242,236,0.5);
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: rgba(245,242,236,0.9); }
+    .footer-link:focus-visible { outline: 2px solid #EFBC47; outline-offset: 2px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+
+    <a href="#" aria-label="Entombo home">
+      <img src="brand_assets/Entombo_Logo.png" alt="Entombo" class="h-[26px] w-auto">
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#how-it-works" class="nav-link">How it works</a>
+      <a href="#pricing"      class="nav-link">Pricing</a>
+      <a href="#reviews"      class="nav-link">Reviews</a>
+      <a href="#faq"          class="nav-link">FAQ</a>
+    </div>
+
+    <div class="hidden md:flex items-center gap-4">
+      <a href="tel:+15623455517" class="nav-link text-sm">(562) 345-5517</a>
+      <a href="#pricing" class="btn-gold px-5 py-2.5 rounded-full text-sm">Explore packages</a>
+    </div>
+
+    <!-- Hamburger -->
+    <button id="ham-btn" aria-label="Open menu"
+      class="md:hidden flex flex-col gap-[5px] p-1"
+      onclick="document.getElementById('mob-menu').classList.toggle('open')">
+      <span class="w-[22px] h-[1.5px] bg-forest-700 block"></span>
+      <span class="w-[22px] h-[1.5px] bg-forest-700 block"></span>
+      <span class="w-[16px] h-[1.5px] bg-forest-700 block"></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mob-menu" class="md:hidden bg-cream border-t border-forest-700/10 px-6 py-5">
+    <div class="flex flex-col gap-5">
+      <a href="#how-it-works" class="nav-link text-base" onclick="document.getElementById('mob-menu').classList.remove('open')">How it works</a>
+      <a href="#pricing"      class="nav-link text-base" onclick="document.getElementById('mob-menu').classList.remove('open')">Pricing</a>
+      <a href="#reviews"      class="nav-link text-base" onclick="document.getElementById('mob-menu').classList.remove('open')">Reviews</a>
+      <a href="#faq"          class="nav-link text-base" onclick="document.getElementById('mob-menu').classList.remove('open')">FAQ</a>
+      <a href="tel:+15623455517" class="nav-link text-base">(562) 345-5517</a>
+      <a href="#pricing" class="btn-gold px-5 py-3 rounded-full text-sm text-center mt-1">Explore packages</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section class="hero-bg pt-36 pb-28 px-6 relative overflow-hidden">
+  <!-- Decorative blob -->
+  <div class="pointer-events-none absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full opacity-[0.12]"
+       style="background: radial-gradient(circle, #2D5043 0%, transparent 70%);"></div>
+  <!-- Decorative dot grid -->
+  <div class="pointer-events-none absolute bottom-12 right-12 opacity-[0.06]"
+       style="background-image: radial-gradient(circle, #2D5043 1px, transparent 1px); background-size: 20px 20px; width:160px; height:160px;"></div>
+
+  <div class="max-w-6xl mx-auto">
+    <div class="max-w-3xl">
+
+      <!-- Eyebrow -->
+      <div class="reveal flex items-center gap-3 mb-7">
+        <div class="h-px w-8 bg-gold"></div>
+        <span class="text-xs font-medium tracking-[0.18em] uppercase text-forest-600">Southern California</span>
+      </div>
+
+      <!-- Headline -->
+      <h1 class="reveal reveal-d1 font-medium leading-[1.04] mb-6 text-forest-900"
+          style="font-size: clamp(3.2rem, 7vw, 5.5rem);">
+        A Simple,<br>Dignified<br><em>Farewell.</em>
+      </h1>
+
+      <!-- Sub -->
+      <p class="reveal reveal-d2 text-lg md:text-xl text-forest-600 max-w-lg mb-10"
+         style="font-weight:300; line-height:1.78;">
+        Direct cremation, arranged fully online — transparent pricing, compassionate care, delivered by a trusted local funeral home.
+      </p>
+
+      <!-- CTAs -->
+      <div class="reveal reveal-d3 flex flex-col sm:flex-row gap-3">
+        <a href="#pricing"
+           class="btn-gold px-8 py-4 rounded-full text-base inline-flex items-center justify-center gap-2">
+          Explore packages
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+        <a href="#how-it-works"
+           class="btn-outline px-8 py-4 rounded-full text-base inline-flex items-center justify-center">
+          How it works
+        </a>
+      </div>
+
+      <!-- Trust bar -->
+      <div class="reveal reveal-d4 flex flex-wrap gap-x-8 gap-y-4 mt-14 pt-10 border-t border-forest-700/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-forest-700/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-forest-700">Licensed &amp; regulated</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-forest-700/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-forest-700">No hidden fees</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-forest-700/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-forest-700">24/7 support</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-forest-700/10 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-forest-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-forest-700">Fully online</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════════ -->
+<section id="how-it-works" class="py-24 px-6" style="background:#EAE6DD;">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="h-px w-8 bg-gold"></div>
+        <span class="text-xs font-medium tracking-[0.18em] uppercase text-forest-600">Our process</span>
+        <div class="h-px w-8 bg-gold"></div>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-medium text-forest-900 mb-4">Simple from the start.</h2>
+      <p class="text-lg text-forest-600 max-w-md mx-auto" style="font-weight:300; line-height:1.78;">
+        No office visits, no pressure. Everything arranged at your pace, from home.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 relative">
+
+      <!-- Connector lines (desktop) -->
+      <div class="hidden md:block absolute top-6 left-[calc(33.33%-1px)] right-[calc(33.33%-1px)] h-px"
+           style="background: linear-gradient(90deg, rgba(45,80,67,0.25) 0%, rgba(45,80,67,0.08) 100%);"></div>
+
+      <div class="reveal text-center">
+        <div class="w-12 h-12 rounded-full bg-forest-700 flex items-center justify-center mx-auto mb-7">
+          <span class="text-cream font-serif font-medium text-xl" style="font-family:'Crimson Pro',serif;">1</span>
+        </div>
+        <h3 class="text-2xl font-medium text-forest-900 mb-3">Plan online</h3>
+        <p class="text-forest-600 max-w-xs mx-auto" style="font-weight:300; line-height:1.78;">
+          Select your package and optional add-ons in minutes. No appointments, no waiting rooms.
+        </p>
+      </div>
+
+      <div class="reveal reveal-d2 text-center">
+        <div class="w-12 h-12 rounded-full bg-forest-700 flex items-center justify-center mx-auto mb-7">
+          <span class="text-cream font-serif font-medium text-xl" style="font-family:'Crimson Pro',serif;">2</span>
+        </div>
+        <h3 class="text-2xl font-medium text-forest-900 mb-3">We coordinate everything</h3>
+        <p class="text-forest-600 max-w-xs mx-auto" style="font-weight:300; line-height:1.78;">
+          Our partner funeral home handles transport, permits, and cremation — you're kept informed throughout.
+        </p>
+      </div>
+
+      <div class="reveal reveal-d3 text-center">
+        <div class="w-12 h-12 rounded-full bg-forest-700 flex items-center justify-center mx-auto mb-7">
+          <span class="text-cream font-serif font-medium text-xl" style="font-family:'Crimson Pro',serif;">3</span>
+        </div>
+        <h3 class="text-2xl font-medium text-forest-900 mb-3">A peaceful farewell</h3>
+        <p class="text-forest-600 max-w-xs mx-auto" style="font-weight:300; line-height:1.78;">
+          Your loved one is cared for with dignity. Ashes returned or scattered at sea — your choice.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FEATURES BENTO
+════════════════════════════════════════════ -->
+<section class="py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+      <!-- Card 1: Transparent pricing -->
+      <div class="reveal feature-card shadow-card rounded-3xl p-10 flex flex-col justify-between min-h-64">
+        <div class="w-11 h-11 rounded-2xl bg-forest-100 flex items-center justify-center mb-8">
+          <svg class="w-5 h-5 text-forest-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-3xl md:text-4xl font-medium text-forest-900 mb-3">Transparent pricing, always.</h3>
+          <p class="text-forest-500" style="font-weight:300; line-height:1.78;">
+            The price you see is the price you pay. No surprise fees, no upsells. Direct cremation from $2,695.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 2: Trusted local care -->
+      <div class="reveal reveal-d1 feature-card shadow-card rounded-3xl p-10 flex flex-col justify-between min-h-64">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center mb-8" style="background:rgba(239,188,71,0.14);">
+          <svg class="w-5 h-5 text-gold-dark" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-3xl md:text-4xl font-medium text-forest-900 mb-3">Trusted local care.</h3>
+          <p class="text-forest-500" style="font-weight:300; line-height:1.78;">
+            Delivered by a licensed, compassionate funeral home in Southern California — not a call centre.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3: Fully online — dark -->
+      <div class="reveal reveal-d2 feature-card-dark shadow-card rounded-3xl p-10 flex flex-col justify-between min-h-64">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center mb-8">
+          <svg class="w-5 h-5 text-cream" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-3xl md:text-4xl font-medium text-cream mb-3">Fully online, whenever you're ready.</h3>
+          <p style="color:rgba(245,242,236,0.65); font-weight:300; line-height:1.78;">
+            Arrange everything from the comfort of home, at your own pace. Phone support is always available.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 4: Compassionate -->
+      <div class="reveal reveal-d3 feature-card shadow-card rounded-3xl p-10 flex flex-col justify-between min-h-64">
+        <div class="w-11 h-11 rounded-2xl bg-forest-100 flex items-center justify-center mb-8">
+          <svg class="w-5 h-5 text-forest-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-3xl md:text-4xl font-medium text-forest-900 mb-3">Compassionate at every step.</h3>
+          <p class="text-forest-500" style="font-weight:300; line-height:1.78;">
+            Gentle guidance through a difficult time — no pressure, no confusing paperwork, just care.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════ -->
+<section id="pricing" class="py-24 px-6" style="background:#EAE6DD;">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="h-px w-8 bg-gold"></div>
+        <span class="text-xs font-medium tracking-[0.18em] uppercase text-forest-600">Pricing</span>
+        <div class="h-px w-8 bg-gold"></div>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-medium text-forest-900 mb-4">One package, everything included.</h2>
+      <p class="text-lg text-forest-600 max-w-sm mx-auto" style="font-weight:300; line-height:1.78;">No tiers, no confusion. Direct cremation, done right.</p>
+    </div>
+
+    <div class="max-w-2xl mx-auto space-y-5">
+
+      <!-- Main package -->
+      <div class="reveal pricing-card shadow-card rounded-3xl overflow-hidden">
+
+        <!-- Header -->
+        <div class="relative overflow-hidden px-8 pt-10 pb-8" style="background:#2D5043;">
+          <div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-[0.12]"
+               style="background: radial-gradient(circle, #EFBC47, transparent);"></div>
+          <p class="text-sm font-medium tracking-[0.18em] uppercase mb-3" style="color:rgba(245,242,236,0.55);">Direct Cremation</p>
+          <div class="flex items-baseline gap-2 mb-1">
+            <span class="font-serif font-medium text-cream" style="font-size:clamp(3rem,6vw,4rem); font-family:'Crimson Pro',serif; letter-spacing:-0.03em;">$2,695</span>
+          </div>
+          <p style="color:rgba(245,242,236,0.5); font-weight:300; font-size:0.9rem;">All-inclusive · No hidden charges</p>
+        </div>
+
+        <!-- Inclusions -->
+        <div class="px-8 py-8">
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase text-forest-600 mb-6">What's included</p>
+          <ul class="space-y-4">
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-forest-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-forest-700" style="font-weight:300; line-height:1.65;">Transportation and respectful transfer of your loved one</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-forest-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-forest-700" style="font-weight:300; line-height:1.65;">All essential permits and one certified death certificate</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-forest-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-forest-700" style="font-weight:300; line-height:1.65;">Professional cremation by licensed practitioners</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-forest-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-forest-700" style="font-weight:300; line-height:1.65;">Basic urn provided</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 text-forest-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span class="text-forest-700" style="font-weight:300; line-height:1.65;">Self pick-up from our funeral home partner in Norwalk, CA</span>
+            </li>
+          </ul>
+
+          <a href="tel:+15623455517"
+             class="btn-gold w-full mt-8 py-4 rounded-2xl text-base font-semibold text-center flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+            Call us — (562) 345-5517
+          </a>
+        </div>
+      </div>
+
+      <!-- Add-ons -->
+      <div class="reveal reveal-d2">
+        <p class="text-center text-xs font-semibold tracking-[0.18em] uppercase text-forest-600 mb-4">Optional add-ons</p>
+        <div class="pricing-card shadow-card-sm rounded-3xl overflow-hidden">
+          <div class="addon-row flex items-center justify-between px-7 py-5">
+            <span class="text-forest-800 font-medium">Ashes delivery via USPS</span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-forest-500 bg-forest-50 px-3 py-1 rounded-full">Add-on</span>
+          </div>
+          <div class="addon-row flex items-center justify-between px-7 py-5">
+            <span class="text-forest-800 font-medium">Cremation ID witness <span class="text-forest-400 font-normal text-sm">(3-hr session)</span></span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-forest-500 bg-forest-50 px-3 py-1 rounded-full">Add-on</span>
+          </div>
+          <div class="addon-row flex items-center justify-between px-7 py-5">
+            <span class="text-forest-800 font-medium">Repatriation support</span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-forest-500 bg-forest-50 px-3 py-1 rounded-full">Add-on</span>
+          </div>
+          <div class="addon-row flex items-center justify-between px-7 py-5">
+            <span class="text-forest-800 font-medium">Additional death certificates</span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-forest-500 bg-forest-50 px-3 py-1 rounded-full">Add-on</span>
+          </div>
+          <div class="flex items-center justify-between px-7 py-5">
+            <span class="text-forest-800 font-medium">Unwitnessed scattering at sea</span>
+            <span class="text-xs font-semibold tracking-wider uppercase text-forest-500 bg-forest-50 px-3 py-1 rounded-full">Add-on</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════ -->
+<section id="reviews" class="section-dark py-24 px-6">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="h-px w-8 bg-gold"></div>
+        <span class="text-xs font-medium tracking-[0.18em] uppercase" style="color:rgba(245,242,236,0.5);">Families we've helped</span>
+        <div class="h-px w-8 bg-gold"></div>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-medium text-cream">Kind words from families.</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- Testimonial 1 -->
+      <div class="reveal t-card shadow-card rounded-3xl p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex gap-0.5 mb-5">
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-forest-800 mb-6 leading-relaxed" style="font-family:'Crimson Pro',serif; font-size:1.15rem; line-height:1.7;">
+            "Everything was handled so gently. The process was clear, the team was kind, and I never felt pressured or confused."
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-forest-100 flex items-center justify-center shrink-0">
+            <span class="text-forest-700 font-semibold text-sm">S</span>
+          </div>
+          <div>
+            <p class="text-forest-900 font-medium text-sm">Sarah M.</p>
+            <p class="text-forest-400 text-xs">Los Angeles</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 2 -->
+      <div class="reveal reveal-d2 t-card shadow-card rounded-3xl p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex gap-0.5 mb-5">
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-forest-800 mb-6 leading-relaxed" style="font-family:'Crimson Pro',serif; font-size:1.15rem; line-height:1.7;">
+            "I didn't know where to start. Entombo and St. Jude made it simple and affordable. It felt human, not transactional."
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-forest-100 flex items-center justify-center shrink-0">
+            <span class="text-forest-700 font-semibold text-sm">D</span>
+          </div>
+          <div>
+            <p class="text-forest-900 font-medium text-sm">Daniel R.</p>
+            <p class="text-forest-400 text-xs">San Jose</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testimonial 3 -->
+      <div class="reveal reveal-d3 t-card shadow-card rounded-3xl p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex gap-0.5 mb-5">
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="star w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <p class="text-forest-800 mb-6 leading-relaxed" style="font-family:'Crimson Pro',serif; font-size:1.15rem; line-height:1.7;">
+            "They treated my father with respect and helped us through every step with empathy."
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-forest-100 flex items-center justify-center shrink-0">
+            <span class="text-forest-700 font-semibold text-sm">L</span>
+          </div>
+          <div>
+            <p class="text-forest-900 font-medium text-sm">Leila K.</p>
+            <p class="text-forest-400 text-xs">Glendale</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FAQ
+════════════════════════════════════════════ -->
+<section id="faq" class="py-24 px-6">
+  <div class="max-w-3xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="h-px w-8 bg-gold"></div>
+        <span class="text-xs font-medium tracking-[0.18em] uppercase text-forest-600">FAQ</span>
+        <div class="h-px w-8 bg-gold"></div>
+      </div>
+      <h2 class="text-5xl md:text-6xl font-medium text-forest-900">Common questions.</h2>
+    </div>
+
+    <div class="faq space-y-3">
+
+      <div class="reveal">
+        <details class="bg-white rounded-2xl shadow-card-sm overflow-hidden">
+          <summary class="flex items-center justify-between px-7 py-6 hover:bg-forest-50" style="transition: background 0.2s;">
+            <span class="text-forest-900 font-medium pr-4">What is direct cremation?</span>
+            <span class="faq-icon w-7 h-7 rounded-full bg-forest-100 flex items-center justify-center text-forest-700 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body px-7 pb-6">
+            <p class="text-forest-500" style="font-weight:300; line-height:1.78;">Direct cremation is a simple, dignified service without a formal funeral ceremony. The deceased is transported, cremated by licensed professionals, and the ashes are returned to the family. It's the most affordable and straightforward option available.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="reveal reveal-d1">
+        <details class="bg-white rounded-2xl shadow-card-sm overflow-hidden">
+          <summary class="flex items-center justify-between px-7 py-6 hover:bg-forest-50" style="transition: background 0.2s;">
+            <span class="text-forest-900 font-medium pr-4">How does the online process work?</span>
+            <span class="faq-icon w-7 h-7 rounded-full bg-forest-100 flex items-center justify-center text-forest-700 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body px-7 pb-6">
+            <p class="text-forest-500" style="font-weight:300; line-height:1.78;">You select your package and any add-ons online, then call us to get started. Our team coordinates directly with our funeral home partner in Norwalk, CA. You'll be kept informed throughout — and 24/7 phone support is always available.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="reveal reveal-d2">
+        <details class="bg-white rounded-2xl shadow-card-sm overflow-hidden">
+          <summary class="flex items-center justify-between px-7 py-6 hover:bg-forest-50" style="transition: background 0.2s;">
+            <span class="text-forest-900 font-medium pr-4">Is Entombo licensed and regulated?</span>
+            <span class="faq-icon w-7 h-7 rounded-full bg-forest-100 flex items-center justify-center text-forest-700 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body px-7 pb-6">
+            <p class="text-forest-500" style="font-weight:300; line-height:1.78;">Yes. All cremation services are performed by licensed professionals through our partner funeral home, operating in full compliance with California state regulations.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="reveal reveal-d3">
+        <details class="bg-white rounded-2xl shadow-card-sm overflow-hidden">
+          <summary class="flex items-center justify-between px-7 py-6 hover:bg-forest-50" style="transition: background 0.2s;">
+            <span class="text-forest-900 font-medium pr-4">How do we receive the ashes?</span>
+            <span class="faq-icon w-7 h-7 rounded-full bg-forest-100 flex items-center justify-center text-forest-700 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body px-7 pb-6">
+            <p class="text-forest-500" style="font-weight:300; line-height:1.78;">The base package includes self pick-up from our funeral home in Norwalk, CA. You can add USPS delivery or an unwitnessed scattering at sea as optional extras.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="reveal reveal-d4">
+        <details class="bg-white rounded-2xl shadow-card-sm overflow-hidden">
+          <summary class="flex items-center justify-between px-7 py-6 hover:bg-forest-50" style="transition: background 0.2s;">
+            <span class="text-forest-900 font-medium pr-4">Are there any hidden fees?</span>
+            <span class="faq-icon w-7 h-7 rounded-full bg-forest-100 flex items-center justify-center text-forest-700 shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </span>
+          </summary>
+          <div class="faq-body px-7 pb-6">
+            <p class="text-forest-500" style="font-weight:300; line-height:1.78;">None. Transparent pricing is fundamental to who we are. The price you see is the price you pay — no surprises, no upsells, no add-ons you didn't choose.</p>
+          </div>
+        </details>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CONTACT / CTA
+════════════════════════════════════════════ -->
+<section class="py-24 px-6" style="background:#EAE6DD;">
+  <div class="max-w-2xl mx-auto text-center reveal">
+    <div class="flex items-center justify-center gap-3 mb-6">
+      <div class="h-px w-8 bg-gold"></div>
+      <span class="text-xs font-medium tracking-[0.18em] uppercase text-forest-600">Get in touch</span>
+      <div class="h-px w-8 bg-gold"></div>
+    </div>
+    <h2 class="text-5xl md:text-6xl font-medium text-forest-900 mb-5">We're here when<br>you need us.</h2>
+    <p class="text-lg text-forest-500 mb-10 max-w-md mx-auto" style="font-weight:300; line-height:1.78;">
+      Available 24/7. No obligation — just calm, compassionate guidance whenever you're ready.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="tel:+15623455517"
+         class="btn-gold px-8 py-4 rounded-full text-base inline-flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+        </svg>
+        Call (562) 345-5517
+      </a>
+      <a href="#pricing" class="btn-outline px-8 py-4 rounded-full text-base inline-flex items-center justify-center">
+        Explore packages
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer style="background:#131F18;" class="py-14 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-10 mb-10 pb-10 border-b border-white/10">
+      <div>
+        <img src="brand_assets/Entombo_Logo.png" alt="Entombo" class="h-6 w-auto mb-3"
+             style="filter: brightness(0) invert(1);">
+        <p class="text-sm" style="color:rgba(245,242,236,0.4); font-weight:300;">Simple, dignified farewell services<br>in Southern California.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-10 text-sm">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase mb-4" style="color:rgba(245,242,236,0.25);">Services</p>
+          <ul class="space-y-2.5">
+            <li><a href="#pricing" class="footer-link">Direct Cremation</a></li>
+            <li><a href="#how-it-works" class="footer-link">Our Process</a></li>
+            <li><a href="#pricing" class="footer-link">Add-ons</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="text-xs font-semibold tracking-[0.18em] uppercase mb-4" style="color:rgba(245,242,236,0.25);">Company</p>
+          <ul class="space-y-2.5">
+            <li><a href="#reviews" class="footer-link">Reviews</a></li>
+            <li><a href="#faq" class="footer-link">FAQ</a></li>
+            <li><a href="tel:+15623455517" class="footer-link">(562) 345-5517</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <p style="color:rgba(245,242,236,0.25); font-weight:300;">© 2025 Entombo. All rights reserved.</p>
+      <div class="flex gap-6">
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════ -->
+<script>
+  // Scroll-reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Fire hero immediately
+  setTimeout(() => {
+    document.querySelectorAll('section:first-of-type .reveal').forEach(el => el.classList.add('visible'));
+  }, 80);
+</script>
+
+</body>
+</html>
